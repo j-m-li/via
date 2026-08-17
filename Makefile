@@ -11,7 +11,7 @@ ifdef VERBOSE
 CFLAGS += -v
 endif
 
-SRCS := src/main.c src/buffer.c src/terminal.c src/editor.c src/command.c
+SRCS := src/main.c src/buffer.c src/terminal.c src/editor.c src/command.c src/editor_helpers.c src/utf8.c
 OBJS := $(SRCS:.c=.o)
 TARGET := via
 

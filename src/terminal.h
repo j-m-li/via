@@ -20,4 +20,7 @@ void terminal_write(const char *str, size_t len);
 void terminal_hide_cursor(void);
 void terminal_show_cursor(void);
 
+/* Convert key value to UTF-8 bytes; returns number of bytes */
+int terminal_key_to_utf8(int key, unsigned char *buf);
+
 #endif

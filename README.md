@@ -1,10 +1,11 @@
 # Via - A Vim Clone in C90
 
+Made with Copilot AI
+
 A minimal vim-compatible text editor written in ANSI C90 (C89) using the clang toolchain.
 
 ## Features
 
-- **Vim-like editing**: Normal mode, Insert mode, and Command mode
 - **Terminal UI**: Raw terminal I/O with proper screen rendering
 - **Buffer management**: Open, edit, and save text files
 - **C90 compliance**: Pure ANSI C90 for maximum portability

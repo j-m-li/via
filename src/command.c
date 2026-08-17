@@ -2,6 +2,7 @@
 #include "command.h"
 #include <string.h>
 #include <stdlib.h>
+#include <stdio.h>
 
 Command command_parse(const char *input)
 {
@@ -18,7 +19,7 @@ Command command_parse(const char *input)
         input++;
     
     if (strncmp(input, "q!", 2) == 0) {
-        cmd.type = CMD_QUIT;
+        cmd.type = CMD_QUIT_FORCE;
         input += 2;
     } else if (strncmp(input, "q", 1) == 0 && (input[1] == '\0' || input[1] == ' ')) {
         cmd.type = CMD_QUIT;
@@ -56,8 +57,15 @@ int command_execute(Editor *ed, Command cmd)
     switch (cmd.type) {
         case CMD_QUIT:
             if (ed->buffer && ed->buffer->modified) {
+                /* refuse to quit if modified */
+                sprintf(ed->status, "No write since last change (use :q! to force)");
                 return -1;
             }
+            ed->running = 0;
+            return 0;
+
+        case CMD_QUIT_FORCE:
+            /* force quit regardless of modified state */
             ed->running = 0;
             return 0;
         

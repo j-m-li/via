@@ -7,6 +7,7 @@
 typedef enum {
     CMD_NONE,
     CMD_QUIT,
+    CMD_QUIT_FORCE,
     CMD_WRITE,
     CMD_WRITE_QUIT,
     CMD_UNKNOWN

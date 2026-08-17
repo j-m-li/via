@@ -19,6 +19,7 @@ void buffer_insert_line(Buffer *buf, size_t line, const char *text);
 void buffer_delete_line(Buffer *buf, size_t line);
 const char* buffer_get_line(Buffer *buf, size_t line);
 size_t buffer_get_line_length(Buffer *buf, size_t line);
+size_t buffer_get_line_display_width(Buffer *buf, size_t line);
 int buffer_load_file(Buffer *buf, const char *filename);
 int buffer_save_file(Buffer *buf, const char *filename);
 

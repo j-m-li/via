@@ -1,5 +1,6 @@
 /* Buffer implementation */
 #include "buffer.h"
+#include "utf8.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
@@ -132,14 +133,25 @@ void buffer_insert_line(Buffer *buf, size_t line, const char *text)
 void buffer_delete_line(Buffer *buf, size_t line)
 {
     size_t i;
-    
+
     if (!buf || line >= buf->num_lines)
         return;
-    
+
+    if (buf->num_lines == 1) {
+        /* keep a single empty line to avoid zero-line buffers */
+        free(buf->lines[0]);
+        buf->lines[0] = (char *)malloc(1);
+        if (buf->lines[0])
+            buf->lines[0][0] = '\0';
+        buf->num_lines = 1;
+        buf->modified = 1;
+        return;
+    }
+
     free(buf->lines[line]);
     for (i = line; i < buf->num_lines - 1; i++)
         buf->lines[i] = buf->lines[i + 1];
-    
+
     buf->num_lines--;
     buf->modified = 1;
 }
@@ -158,23 +170,35 @@ size_t buffer_get_line_length(Buffer *buf, size_t line)
     return strlen(buf->lines[line]);
 }
 
+size_t buffer_get_line_display_width(Buffer *buf, size_t line)
+{
+    if (!buf || line >= buf->num_lines)
+        return 0;
+    return utf8_strlen(buf->lines[line]);
+}
+
 int buffer_load_file(Buffer *buf, const char *filename)
 {
     FILE *f;
-    char line_buffer[1024];
+    char line_buffer[4096];
     
     if (!buf || !filename)
         return -1;
     
-    f = fopen(filename, "r");
+    f = fopen(filename, "rb");
     if (!f)
         return -1;
     
     buf->num_lines = 0;
     while (fgets(line_buffer, sizeof(line_buffer), f)) {
         size_t len = strlen(line_buffer);
-        if (len > 0 && line_buffer[len - 1] == '\n')
+        if (len > 0 && line_buffer[len - 1] == '\n') {
             line_buffer[len - 1] = '\0';
+            len--;
+        }
+        if (len > 0 && line_buffer[len - 1] == '\r') {
+            line_buffer[len - 1] = '\0';
+        }
         buffer_insert_line(buf, buf->num_lines, line_buffer);
     }
     
@@ -194,14 +218,13 @@ int buffer_save_file(Buffer *buf, const char *filename)
     if (!buf || !filename)
         return -1;
     
-    f = fopen(filename, "w");
+    f = fopen(filename, "wb");
     if (!f)
         return -1;
     
     for (i = 0; i < buf->num_lines; i++) {
         fputs(buf->lines[i], f);
-        if (i < buf->num_lines - 1)
-            fputc('\n', f);
+        fputc('\n', f);
     }
     
     fclose(f);
